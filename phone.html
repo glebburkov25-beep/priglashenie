@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffe3ee">
+<title>Приглашение</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overscroll-behavior:none; }
+body { font-family:-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:linear-gradient(160deg,#ffe3ee,#ffd0de 45%,#ffc2d8) fixed;
+  display:flex; align-items:center; justify-content:center;
+  color:#5c164e; padding:env(safe-area-inset-top) env(safe-area-inset-right)
+  env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.screen { display:none; width:100%; max-width:420px; padding:24px 20px;
+  text-align:center; animation:fade .5s ease; }
+.screen.active { display:block; }
+@keyframes fade { from { opacity:0; transform:translateY(16px); }
+  to { opacity:1; transform:none; } }
+h1 { font-size:clamp(22px,6vw,28px); margin-bottom:10px; }
+.sub { color:#8a4a76; margin-bottom:24px; font-size:clamp(15px,4vw,17px); }
+.envelope { font-size:76px; margin:20px 0; display:inline-block;
+  animation:float 2.6s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform:translateY(0) rotate(-4deg); }
+  50% { transform:translateY(-14px) rotate(4deg); } }
+.btn { display:inline-block; border:none; cursor:pointer;
+  font-size:clamp(17px,4.5vw,18px); font-weight:600;
+  padding:16px 40px; border-radius:30px; color:#fff; touch-action:manipulation;
+  background:linear-gradient(135deg,#ff5e9c,#ff7eb3);
+  box-shadow:0 8px 20px rgba(255,94,156,.35); transition:transform .15s; margin-top:12px; }
+.btn:active { transform:scale(.95); }
+.btn:disabled { opacity:.6; }
+.card { background:#fff; border-radius:20px; padding:18px;
+  box-shadow:0 12px 30px rgba(190,80,130,.15); margin-top:10px; }
+.card label { display:block; text-align:left; margin-bottom:10px; }
+.cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.cal-head button { border:none; background:#ffe3ee; color:#c2447e; width:44px; height:44px;
+  border-radius:50%; font-size:20px; cursor:pointer; touch-action:manipulation; }
+#monthName { font-weight:700; font-size:17px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.dow { font-size:12px; color:#b06a92; padding:4px 0; }
+.day { aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  border-radius:50%; font-size:15px; cursor:pointer; touch-action:manipulation; }
+.day:hover:not(.off) { background:#ffe3ee; }
+.day.off { color:#d8b0c4; pointer-events:none; }
+.day.today { border:2px solid #ff5e9c; }
+.day.sel { background:linear-gradient(135deg,#ff5e9c,#ff7eb3); color:#fff; font-weight:700; }
+.wheels { display:flex; justify-content:center; gap:10px; height:200px;
+  position:relative; margin:6px 0 4px; }
+.wheel { height:200px; overflow-y:auto; scroll-snap-type:y mandatory; width:80px;
+  scrollbar-width:none; -webkit-mask:linear-gradient(#fff0,#fff 26%,#fff 74%,#fff0);
+  touch-action:pan-y; }
+.wheel::-webkit-scrollbar { display:none; }
+.w-item { height:44px; line-height:44px; scroll-snap-align:center; font-size:18px;
+  color:#b98aa4; transition:.2s; }
+.w-item.sel { color:#3d0f2e; font-size:26px; font-weight:700; }
+.spacer { height:78px; }
+.center-band { position:absolute; top:80px; left:50%; transform:translateX(-50%);
+  width:180px; height:44px; background:rgba(255,255,255,.75); border-radius:10px;
+  pointer-events:none; box-shadow:0 2px 8px rgba(190,80,130,.12); }
+.place-input { width:100%; padding:14px 16px; font-size:17px; border:2px solid #ffd0de;
+  border-radius:14px; outline:none; text-align:center; color:#5c164e;
+  background:#fffafc; transition:border .2s; }
+.place-input:focus { border-color:#ff5e9c; }
+.emoji { font-size:64px; display:inline-block; margin:10px 0;
+  animation:pop .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { from { transform:scale(0); } to { transform:scale(1); } }
+.result { background:#fff; border-radius:20px; padding:18px 20px; margin:16px auto;
+  max-width:320px; box-shadow:0 12px 30px rgba(190,80,130,.15);
+  font-size:clamp(16px,4.5vw,18px); }
+.result b { color:#e0478a; }
+.tg-note { font-size:14px; color:#8a4a76; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="s1">
+  <h1>Вам что-то пришло</h1>
+  <p class="sub">Кажется, это для вас…</p>
+  <div class="envelope">💌</div>
+  <br>
+  <button class="btn" onclick="go(2)">Посмотреть, что там</button>
+</div>
+
+<div class="screen" id="s2">
+  <h1>Вас приглашают встретиться!</h1>
+  <p class="sub">Выберите дату и время</p>
+  <div class="card">
+    <label>📅 Дата</label>
+    <div class="cal-head">
+      <button onclick="shift(-1)">‹</button>
+      <span id="monthName"></span>
+      <button onclick="shift(1)">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <div class="card">
+    <label>⏰ Время</label>
+    <div class="wheels">
+      <div class="wheel" id="wheelH"></div>
+      <span style="line-height:200px; font-size:24px; font-weight:700;">:</span>
+      <div class="wheel" id="wheelM"></div>
+      <div class="center-band"></div>
+    </div>
+  </div>
+  <br>
+  <button class="btn" onclick="go(3)">Уже жду вечера</button>
+</div>
+
+<div class="screen" id="s3">
+  <h1>Место встречи</h1>
+  <p class="sub">Куда пойдём? Можно вписать своё</p>
+  <div class="card">
+    <input class="place-input" id="placeInput" value="Место первой встречи">
+  </div>
+  <br>
+  <button class="btn" id="planBtn" onclick="confirmPlan()">Запланировать</button>
+</div>
+
+<div class="screen" id="s4">
+  <div class="emoji">🎉</div>
+  <h1>Встреча запланирована!</h1>
+  <p class="sub">Жду вас, будет здорово 💕</p>
+  <div class="result" id="resultCard"></div>
+  <p class="tg-note" id="tgNote"></p>
+</div>
+
+<script>
+const TG_TOKEN='9130432688:AAGhFLNIjaZnR6RHQcGvOR7xzTYA5SszOZ4';
+const TG_CHAT='5191965338';
+
+function go(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MON2=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const DOW=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+let view=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+let selDate=null;
+
+function shift(d){
+  view=new Date(view.getFullYear(),view.getMonth()+d,1);
+  renderCal();
+}
+function renderCal(){
+  document.getElementById('monthName').textContent=MON[view.getMonth()]+' '+view.getFullYear();
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  const start=(new Date(view.getFullYear(),view.getMonth(),1).getDay()+6)%7;
+  const total=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let i=0;i<start;i++) grid.innerHTML+='<div></div>';
+  for(let d=1;d<=total;d++){
+    const dt=new Date(view.getFullYear(),view.getMonth(),d);
+    const past=dt<TODAY;
+    const cls='day'+(past?' off':'')+(+dt==+TODAY?' today':'')+(selDate&&+dt==+selDate?' sel':'');
+    grid.innerHTML+=`<div class="${cls}" ${past?'':`onclick="pick(${d})"`}>${d}</div>`;
+  }
+}
+function pick(d){
+  selDate=new Date(view.getFullYear(),view.getMonth(),d);
+  renderCal();
+}
+
+const ITEM_H=44;
+function initWheel(id,values,def){
+  const w=document.getElementById(id);
+  w.innerHTML='<div class="spacer"></div>'+
+    values.map(v=>`<div class="w-item">${v}</div>`).join('')+
+    '<div class="spacer"></div>';
+  const items=[...w.querySelectorAll('.w-item')];
+  function select(i,scroll=true){
+    items.forEach((el,j)=>el.classList.toggle('sel',j===i));
+    if(scroll) w.scrollTo({top:i*ITEM_H,behavior:'smooth'});
+    w.dataset.val=values[i];
+  }
+  let t;
+  w.addEventListener('scroll',()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>select(Math.max(0,Math.min(values.length-1,Math.round(w.scrollTop/ITEM_H))),false),120);
+  });
+  items.forEach((el,i)=>el.addEventListener('click',()=>select(i)));
+  w.scrollTop=def*ITEM_H;
+  select(def,false);
+}
+const pad=n=>String(n).padStart(2,'0');
+initWheel('wheelH',Array.from({length:24},(_,i)=>pad(i)),18);
+initWheel('wheelM',Array.from({length:12},(_,i)=>pad(i*5)),0);
+
+async function sendToTelegram(text){
+  try{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),10000);
+    const r=await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:TG_CHAT,text}),
+      signal:ctrl.signal
+    });
+    clearTimeout(timer);
+    const data=await r.json();
+    return data.ok===true;
+  }catch(e){ return false; }
+}
+
+async function confirmPlan(){
+  if(!selDate) selDate=TODAY;
+  const h=document.getElementById('wheelH').dataset.val;
+  const m=document.getElementById('wheelM').dataset.val;
+  const place=document.getElementById('placeInput').value.trim()||'Место первой встречи';
+
+  const btn=document.getElementById('planBtn');
+  btn.disabled=true;
+  const ok=await sendToTelegram(
+    `💌 Вас приглашают встретиться!\n`+
+    `📅 Дата: ${selDate.getDate()} ${MON2[selDate.getMonth()]} ${selDate.getFullYear()}\n`+
+    `⏰ Время: ${h}:${m}\n`+
+    `📍 Место: ${place}`
+  );
+  btn.disabled=false;
+
+  document.getElementById('resultCard').innerHTML=
+    `📅 <b>${selDate.getDate()} ${MON2[selDate.getMonth()]} ${selDate.getFullYear()}</b><br>`+
+    `⏰ <b>${h}:${m}</b><br>`+
+    `📍 <b>${place}</b>`;
+  document.getElementById('tgNote').textContent=ok
+    ? '✈️ Организатор уже узнал — ему прилетело уведомление'
+    : 'Уведомление не отправилось: проверьте токен и chat_id в коде';
+  go(4);
+}
+
+renderCal();
+</script>
+</body>
+</html>
+
